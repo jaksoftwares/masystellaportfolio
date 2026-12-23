@@ -1,0 +1,12 @@
+node_modules
+.next
+.git
+data
+data-import.log
+server.log
+public/portfolio-images
+*.log
+.env
+.env.*
+!.env.example
+docs

@@ -1,30 +1,55 @@
+import type { Metadata, Viewport } from 'next';
+import { Cormorant_Garamond, Inter } from 'next/font/google';
 import './globals.css';
-import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
-import { Navigation } from '@/components/navigation';
-import { Footer } from '@/components/footer';
+import { env } from '@/lib/env';
+import { siteConfig } from '@/lib/site';
 
-const inter = Inter({ subsets: ['latin'] });
+const sans = Inter({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
+const serif = Cormorant_Garamond({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  style: ['normal', 'italic'],
+  variable: '--font-serif',
+  display: 'swap',
+});
+
+function metadataBase(): URL {
+  try {
+    return new URL(env.siteUrl);
+  } catch {
+    return new URL('http://localhost:3000');
+  }
+}
 
 export const metadata: Metadata = {
-  title: 'Stella Arts | MaryStella Knight - Professional Artist & Journalist',
-  description: 'Professional artist specializing in portrait, landscape, and nature pencil drawings. Journalist with expertise in camera operations and editing.',
+  metadataBase: metadataBase(),
+  title: {
+    default: `${siteConfig.name} | ${siteConfig.artistName}`,
+    template: `%s | ${siteConfig.name}`,
+  },
+  description: `${siteConfig.artistName} is an artist and journalist. Pencil portraits, landscapes, nature and wildlife drawings, and camera and video work.`,
+  applicationName: siteConfig.name,
+  authors: [{ name: siteConfig.artistName }],
+  creator: siteConfig.artistName,
+  icons: { icon: '/icon.svg' },
+  openGraph: {
+    type: 'website',
+    siteName: siteConfig.name,
+    locale: 'en_KE',
+  },
+  robots: { index: true, follow: true },
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export const viewport: Viewport = {
+  themeColor: '#f7f5f0',
+  width: 'device-width',
+  initialScale: 1,
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body className={inter.className}>
-        <Navigation />
-        <main className="min-h-screen pt-16">
-          {children}
-        </main>
-        <Footer />
-      </body>
+    <html lang="en" className={`${sans.variable} ${serif.variable}`}>
+      <body className="min-h-screen font-sans">{children}</body>
     </html>
   );
 }

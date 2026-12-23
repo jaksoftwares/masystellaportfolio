@@ -34,3 +34,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Stella Arts: local media, originals and logs are never committed.
+/data/
+/public/portfolio-images/
+*.log

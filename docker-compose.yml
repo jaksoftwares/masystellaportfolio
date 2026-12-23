@@ -1,0 +1,48 @@
+# Stella Arts portfolio — single-host deployment.
+# Reverse proxy / TLS is intentionally left to the host (for example Caddy or nginx
+# pointing at 127.0.0.1:${APP_PORT:-3000}). Copy .env.example to .env first.
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-stella}
+      POSTGRES_USER: ${POSTGRES_USER:-stella}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [internal]
+
+  app:
+    build: .
+    image: stella-arts:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-stella}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-stella}
+      MEDIA_ORIGINALS_DIR: /data/originals
+      MEDIA_DERIVED_DIR: /data/derived
+    volumes:
+      # originals: private full-resolution files. derived: watermarked copies served to the public.
+      - media-originals:/data/originals
+      - media-derived:/data/derived
+    ports:
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [internal]
+
+volumes:
+  db-data:
+  media-originals:
+  media-derived:
+
+networks:
+  internal:
